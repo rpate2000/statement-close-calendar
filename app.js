@@ -14,7 +14,7 @@ const current=(a,d,t)=>{
   if(new Set(top.map(r=>r.slice(6).join(','))).size>1)return {type:'conflict',row};
   return {type:'ready',row};
 };
-function render(reason,scenario=false){
+function render(reason,kind){
  const [t,eps,w,end,bank,cur,tier]=ids.map(id=>+q(id).value);
  const bins=[], first=Math.max(DATA.start,end-w+1);
  const totals={missing:0,conflict:0,prior:0,break:0,ready:0};
@@ -34,17 +34,40 @@ function render(reason,scenario=false){
    }
  }
  const flags=evidence.length-totals.ready;
- q('summary').textContent=reason+' • '+(scenario?'Policy simulation':'Scope / baseline')+' • '+flags+' exceptions / '+evidence.length+' account-days'+(prior&&(prior[0]!==flags||prior[1]!==evidence.length)?' (previous view: '+prior[0]+' / '+prior[1]+')': '')+' • '+totals.ready+' ready'+(end-w+1<DATA.start?' • Lookback clipped to available demo dates.':'')+'.';
- prior=[flags,evidence.length];
+ const curr=[flags,evidence.length,totals.ready];
+ const fmt=n=>n.toLocaleString('en-US');
+ function compare(i){
+   return prior ? fmt(prior[i])+' → '+fmt(curr[i]) : fmt(curr[i]);
+ }
+ q('summary').textContent=kind+' · '+reason+' · '+flags+' exceptions / '+evidence.length+' account-days · '+totals.ready+' ready.'
+    +(end-w+1<DATA.start?' Lookback clipped to available demo dates.':'');
+ q('comparison').textContent=prior
+    ? 'Previous view → current view'+(prior.every((v,i)=>v===curr[i])?' · These totals did not change.':'.')
+    : 'Default close policy and scope. Change a control to compare.';
+ q('metric-scope').textContent=compare(1);
+ q('metric-flags').textContent=compare(0);
+ q('metric-ready').textContent=compare(2);
+ prior=curr;
  const heading=bins.map(({d})=>'<th scope=col title="'+dates[d]+'" aria-label="'+dates[d]+'">'+dates[d].slice(5)+'</th>').join('');
  const lines=Object.entries(labels).filter(([k])=>k!=='ready').map(([k,name])=>'<tr><th scope=row>'+name+'</th>'+bins.map(({d,result})=>'<td class="'+(result[k]?'hot':'zero')+'" aria-label="'+dates[d]+': '+result[k]+'">'+result[k]+'</td>').join('')+'<td>'+totals[k]+'</td></tr>').join('');
  q('fig').innerHTML='<table><caption>Exception count by business day and cause</caption><thead><tr><th scope=col>Reason</th>'+heading+'<th scope=col>Total</th></tr></thead><tbody>'+lines+'</tbody><tfoot><tr><th scope=row>Ready</th>'+bins.map(({result})=>'<td>'+result.ready+'</td>').join('')+'<td>'+totals.ready+'</td></tr></tfoot></table>';
 }
-for(const id of ids)q(id).addEventListener('input',()=>render(q(id).parentNode.firstChild.textContent.trim()+' changed',id==='t'||id==='eps'));
-q('reset').onclick=()=>{ids.forEach((id,i)=>q(id).value=base[i]);render('Baseline restored')};
+const lastSettings=[...base];
+for(const id of ids)q(id).addEventListener('input',()=>{
+ const i=ids.indexOf(id), el=q(id), old=lastSettings[i], val=el.value;
+ const label=value=>Array.from(el.options||[]).find(option=>option.value===value)?.textContent||value;
+ const name=el.parentNode.firstChild.textContent.trim();
+ const reason=old===val?name+': '+label(val):name+': '+label(old)+' → '+label(val);
+ lastSettings[i]=val;
+ render(reason,id==='t'||id==='eps'?'Policy simulation':'Scope change');
+});
+q('reset').onclick=()=>{
+ ids.forEach((id,i)=>{q(id).value=base[i];lastSettings[i]=base[i]});
+ render('Default policy and scope restored','Baseline reset');
+};
 q('csv').onclick=()=>{
  const csv='business_date,account,bank_id,currency,result,statement_version,delivery_minute_utc,opening_minor_units,prior_closing_minor_units,gap_minor_units\n'+evidence.map(x=>x.join(',')).join('\n');
  const url=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));
  const a=document.createElement('a');a.href=url;a.download='statement-close-evidence.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1500);
 };
-render('Baseline');
+render('Default settings','Baseline');
