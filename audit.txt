@@ -1,0 +1,12 @@
+delivery facts 6843331 expected account-days 6300000
+plan before: [(3, 0, 0, 'MATERIALIZE decision_input'), (6, 3, 0, 'MATERIALIZE observed'), (9, 6, 0, 'CO-ROUTINE (subquery-5)'), (12, 9, 216, 'SCAN delivery'), (30, 9, 0, 'USE TEMP B-TREE FOR ORDER BY'), (52, 6, 214, 'SCAN (subquery-5)'), (125, 3, 214, 'SCAN observed'), (130, 3, 0, 'USE TEMP B-TREE FOR GROUP BY'), (204, 0, 216, 'SCAN a'), (210, 0, 0, 'BLOOM FILTER ON t (day=? AND account=?)'), (225, 0, 47, 'SEARCH t USING AUTOMATIC PARTIAL COVERING INDEX (day=? AND account=?) LEFT-JOIN'), (237, 0, 0, 'BLOOM FILTER ON p (day=? AND account=?)'), (254, 0, 53, 'SEARCH p USING AUTOMATIC PARTIAL COVERING INDEX (day=? AND account=?) LEFT-JOIN'), (266, 0, 0, 'USE TEMP B-TREE FOR GROUP BY')]
+plan after: [(3, 0, 0, 'MATERIALIZE decision_input'), (6, 3, 0, 'MATERIALIZE observed'), (9, 6, 0, 'CO-ROUTINE (subquery-5)'), (12, 9, 154, 'SEARCH delivery USING COVERING INDEX ix_delivery_day_cover (day>? AND day<?)'), (41, 6, 155, 'SCAN (subquery-5)'), (114, 3, 155, 'SCAN observed'), (119, 3, 0, 'USE TEMP B-TREE FOR GROUP BY'), (193, 0, 216, 'SCAN a'), (199, 0, 0, 'BLOOM FILTER ON t (day=? AND account=?)'), (214, 0, 47, 'SEARCH t USING AUTOMATIC PARTIAL COVERING INDEX (day=? AND account=?) LEFT-JOIN'), (226, 0, 0, 'BLOOM FILTER ON p (day=? AND account=?)'), (243, 0, 53, 'SEARCH p USING AUTOMATIC PARTIAL COVERING INDEX (day=? AND account=?) LEFT-JOIN'), (255, 0, 0, 'USE TEMP B-TREE FOR GROUP BY')]
+37 850 0 {'break': 304, 'conflict': 26, 'missing': 6863, 'prior': 2094, 'ready': 5713}
+37 1000 0 {'break': 684, 'conflict': 176, 'missing': 349, 'prior': 515, 'ready': 13276}
+37 1110 700 {'conflict': 289, 'missing': 349, 'prior': 619, 'ready': 13743}
+240 850 0 {'break': 305, 'conflict': 27, 'missing': 6861, 'prior': 2095, 'ready': 5712}
+240 1000 0 {'break': 685, 'conflict': 177, 'missing': 349, 'prior': 515, 'ready': 13274}
+240 1110 700 {'conflict': 290, 'missing': 349, 'prior': 619, 'ready': 13742}
+419 850 0 {'break': 312, 'conflict': 26, 'missing': 6862, 'prior': 2089, 'ready': 5711}
+419 1000 0 {'break': 700, 'conflict': 178, 'missing': 350, 'prior': 515, 'ready': 13257}
+419 1110 700 {'conflict': 291, 'missing': 350, 'prior': 624, 'ready': 13735}

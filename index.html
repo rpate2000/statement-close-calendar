@@ -1,0 +1,20 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Statement Close Calendar</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#151c25;background:#e5eef7;font:16px/1.5 system-ui,sans-serif}header{background:#141e2d;color:#f4fbff;padding:clamp(1.5rem,5vw,4.8rem)}header b,small,legend,th{font-family:ui-monospace,monospace}header h1{font:800 clamp(2.2rem,8vw,5.2rem)/.96 system-ui;margin:1.2rem 0;letter-spacing:-.065em;max-width:10ch}header p{max-width:58ch}main{margin:auto;padding:1.2rem;max-width:1300px}h2{margin-top:1.6rem}fieldset{border:2px solid #243d5b;display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:.75rem;padding:1rem}label{display:grid;align-content:start;gap:.25rem;font-weight:650}select,input,button{font:inherit;background:#fff;color:#141e2d;border:1px solid #304761;border-radius:.25rem;padding:.45rem;width:100%}button{width:auto;cursor:pointer;margin:.7rem .5rem .7rem 0}button:hover,button:focus-visible{background:#141e2d;color:#fff}#summary{border-left:6px solid #284baa;padding:.8rem;background:#f6fbff}#fig{overflow:auto;outline-offset:3px}table{width:100%;border-collapse:separate;border-spacing:3px;min-width:640px}th,td{text-align:center;padding:.25rem}tbody th{text-align:right;white-space:nowrap}td{background:#f9fdff;border:1px solid #8495a7}td.hot{background:#a63c28;color:white;border:1px solid #7c2415;animation:enter .45s ease-out backwards}td.zero{color:#516172}tfoot{font-weight:700}.chartnote{color:#304761}@keyframes enter{from{opacity:.45;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important}}
+</style></head><body>
+<header><b>OPERATIONS CONTROL / SYNTHETIC</b><h1>Statement close calendar</h1><p>Spot missing statements, conflicting versions, and broken opening balances before signing off the business day.</p></header>
+<main><fieldset><legend>Close policy &amp; scope</legend>
+<label>Cutoff (UTC)<select id=t><option value=850>14:10</option><option value=920>15:20</option><option value=1000 selected>16:40</option><option value=1110>18:30</option></select></label>
+<label>Balance tolerance (minor units)<input id=eps type=number min=0 max=10000 value=0></label>
+<label>Lookback<select id=w><option>7</option><option>14</option><option selected>28</option></select></label>
+<label>Ending business day<select id=end></select></label>
+<label>Delivery bank<select id=bank><option value=-1>All banks</option><option value=0>North</option><option value=1>East</option><option value=2>South</option><option value=3>West</option></select></label>
+<label>Currency<select id=cur><option value=-1>All currencies</option><option value=0>USD</option><option value=1>CAD</option><option value=2>INR</option></select></label>
+<label>Account tier<select id=tier><option value=-1>All accounts</option><option value=0>Core</option><option value=1>Extended</option></select></label>
+</fieldset>
+<button id=reset>Reset baseline</button><button id=csv>Download current evidence CSV</button>
+<h2>What changed?</h2><p id=summary role=status aria-live=polite></p>
+<h2>Close exceptions by business day</h2><p class=chartnote>Each red stamp marks one or more exceptions. Read across a row to identify clusters. Ready days are counted separately, not shown as exceptions.</p>
+<div id=fig tabindex=0 role=region aria-label="Scrollable close exceptions calendar"></div>
+<p class=chartnote>This browser demo audits 96 synthetic accounts over up to 28 business days. The standalone SQL/Python audit covers 15,000 synthetic accounts over 420 business dates. Tolerance applies separately per account, and the dashboard never sums currency balances.</p>
+</main><script src=data.js></script><script src=app.js></script></body></html>
